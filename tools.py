@@ -31,13 +31,18 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     due_date must be YYYY-MM-DD.
     """
     try:
-        date.fromisoformat(due_date)
+        parsed_date: date = date.fromisoformat(due_date)
     except ValueError:
-        return "Error: due_date must be in YYYY-MM-DD format."
+        return "ERROR: Date must be in YYYY-MM-DD format."
+
+    if not course_name :
+        return "ERROR: Coursename can't be empty."
+    elif weight < 0 or weight > 100 :
+        return "ERROR: Weight must be between 0-100."
 
     filename: str = "assignments.json"
     assignments = _load_json(filename)
-    assignments.append({"course": course_name, "title": title, "due": due_date, "weight": weight})
+    assignments.append({"course": course_name, "title": title, "due": parsed_date.isoformat(), "weight": weight})
     _save_json(filename, assignments)
     return f"OK: Assignment for a course {course_name} successfully added."
 
