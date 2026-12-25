@@ -22,6 +22,8 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     """Add a new course. Use when the user asks to add or register a course."""
     if not name:
         return "Error: Course name can't be empty."
+    if not lecturer:
+        return "Error: Lecturer can't be empty."
     if credits < 0:
         return "Error: Credits can't be negative."
     
