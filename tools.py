@@ -20,6 +20,13 @@ def _save_json(filename: str, data: list) -> None:
 
 def add_course(name: str, lecturer: str, credits: int) -> str: 
     """Add a new course. Use when the user asks to add or register a course."""
+    if not name:
+        return "Error: Course name can't be empty."
+    if not lecturer:
+        return "Error: Lecturer can't be empty."
+    if credits < 0:
+        return "Error: Credits can't be negative."
+    
     filename: str = "courses.json"
     courses = _load_json(filename)
     courses.append({"name": name, "lecturer": lecturer, "credits": credits})
@@ -33,12 +40,14 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     try:
         parsed_date: date = date.fromisoformat(due_date)
     except ValueError:
-        return "ERROR: Date must be in YYYY-MM-DD format."
+        return "Error: Date must be in YYYY-MM-DD format."
 
-    if not course_name :
-        return "ERROR: Coursename can't be empty."
-    elif weight < 0 or weight > 100 :
-        return "ERROR: Weight must be between 0-100."
+    if not course_name:
+        return "Error: Course name can't be empty."
+    if not title:
+        return "Error: Assignment title can't be empty."
+    if weight < 0 or weight > 100:
+        return "Error: Weight must be between 0-100."
 
     filename: str = "assignments.json"
     assignments = _load_json(filename)
@@ -48,6 +57,10 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
 
 def add_note(course_name: str, note: str) -> str:
     """Save a note about a course. Use when the user asks to write down or remember something about a course."""
+    if not course_name:
+        return "Error: Course name can't be empty."
+    if not note:
+        return "Error: Note can't be empty."
     filename: str = "notes.json"
     notes = _load_json(filename)
     notes.append({"course": course_name, "note": note})
