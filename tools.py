@@ -10,3 +10,9 @@ def _load_json(filename: str) -> list:
         return []
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+def _save_json(filename: str, data: list) -> None:
+    """Write data to a JSON file in the data folder."""
+    path = DATA_DIR / filename
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
