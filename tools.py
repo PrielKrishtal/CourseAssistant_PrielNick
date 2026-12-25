@@ -16,3 +16,11 @@ def _save_json(filename: str, data: list) -> None:
     path = DATA_DIR / filename
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+
+def add_course(name: str, lecturer: str, credits: int) -> str:
+    """Add a new course. Use when the user asks to add or register a course."""
+    filename: str = "courses.json"
+    courses = _load_json(filename)
+    courses.append({"name": name, "lecturer": lecturer, "credits": credits})
+    _save_json(filename, courses)
+    return f"OK: Course {name} successfully added."
