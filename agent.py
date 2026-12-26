@@ -55,11 +55,11 @@ def print_tool_calls(messages: list) -> None:
                 count += 1
 
 
-
-for prompt_text in test_prompts:
-    print(f"\nUser: {prompt_text}")
-    result = agent.invoke({"messages": [{"role": "user", "content": prompt_text}]})
-    print("Order of tool calling:")
-    print_tool_calls(result["messages"])       
-    print(f"LLM: {result['messages'][-1].content}")
+if __name__ == "__main__":
+    for prompt_text in test_prompts:
+        print(f"\nUser: {prompt_text}")
+        result = agent.invoke({"messages": [{"role": "user", "content": prompt_text}]})
+        print("Order of tool calling:")
+        print_tool_calls(result["messages"])       
+        print(f"LLM: {result['messages'][-1].content}")
     
