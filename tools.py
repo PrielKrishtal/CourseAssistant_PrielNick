@@ -31,6 +31,10 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     
     filename: str = "courses.json"
     courses = _load_json(filename)
+    for course in courses:
+        if course["name"] == name:
+            return f"Error: Course '{name}' already exists."
+    
     courses.append({"name": name, "lecturer": lecturer, "credits": credits})
     _save_json(filename, courses)
     return f"OK: Course {name} successfully added."
@@ -52,6 +56,16 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     if weight < 0 or weight > 100:
         return "Error: Weight must be between 0-100."
 
+    course_found = False
+    courses = _load_json("courses.json")
+    for course in courses:
+        if course["name"] == course_name:
+            course_found = True
+            break
+
+    if not course_found:
+        return f"Error: Course '{course_name}' doesn't exist."
+    
     filename: str = "assignments.json"
     assignments = _load_json(filename)
     assignments.append({"course": course_name, "title": title, "due": parsed_date.isoformat(), "weight": weight})
