@@ -1,6 +1,5 @@
 import anthropic
 from dotenv import load_dotenv
-from httpx2 import get
 from tools import get_assignments, get_courses, get_today
 
 load_dotenv()
@@ -51,15 +50,43 @@ def run_tool(name: str, args: dict) -> str:
     return str(result)
 
 
-response = client.messages.create(
-    model=MODEL,
-    max_tokens=1000,
-    tools=TOOLS,
-    messages=[{"role": "user", "content": "Which courses am i taking?"}],
-)
+def run_loop (user_text: str) -> None:
+    """Call the LLM and run the tools it asks for until it gives a final answer."""
+    messages = [{"role": "user", "content": user_text}]
+    llm_calls = 0
+    total_tokens = 0
+
+    while True:
+        response = client.messages.create(
+            model=MODEL,
+            max_tokens=1000,
+            tools=TOOLS,
+            messages=messages
+        )
+        llm_calls += 1
+        total_tokens += response.usage.input_tokens
+        print(f"Round {llm_calls}: stop reason :{response.stop_reason}, input tokens: {response.usage.input_tokens}")
+
+        if response.stop_reason != "tool_use":
+            break
+
+        messages.append({"role": "assistant", "content": response.content})
+        tool_results = []
+
+        for block in response.content:
+            if block.type == "tool_use":
+                print(f"   Tool: {block.name} {block.input}")
+                result = run_tool(block.name, block.input)
+                tool_results.append({"type": "tool_result", "tool_use_id": block.id, "content": result})
+        
+        messages.append({"role": "user", "content": tool_results})
+
+    print(f"LLM: {response.content[0].text}")
+    print(f"LLM calls: {llm_calls}, total input tokens: {total_tokens}")
+
+if __name__ == "__main__":
+    run_loop("Which courses am I taking?")
+    print("-----------------------------------------------")
+    run_loop("How many assignments do I have in total, across all courses?")
 
 
-
-
-print(response.stop_reason)
-print(response.content)
