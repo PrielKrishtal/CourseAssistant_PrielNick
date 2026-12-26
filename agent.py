@@ -16,7 +16,10 @@ load_dotenv()
 SYSTEM_PROMPT = (
     "You are a helpful course management assistant for students. "
     "You help students keep track of their courses, assignments, deadlines and notes. "
-    "Use the tools to answer."
+    "Use the tools to answer. "
+    "Do not add a course that already exists. "
+    "Do not add an assignment to a course that does not exist. "
+    "Before adding a course or an assignment, call get_courses and check the course list."
 )
 
 MODEL = "claude-sonnet-4-6"
