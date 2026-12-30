@@ -8,7 +8,9 @@ mcp = MCPServer("Course Assistant")
 DATA_DIR = Path(__file__).parent / "data"
 
 def _load_json(filename: str) -> list:
-    """Read a JSON file from the data folder and return its content."""
+    """
+    Read a JSON file from the data folder and return its content.
+    """
     path = DATA_DIR / filename
     if not path.exists():
         return []
@@ -16,14 +18,18 @@ def _load_json(filename: str) -> list:
         return json.load(f)
 
 def _save_json(filename: str, data: list) -> None:
-    """Write data to a JSON file in the data folder."""
+    """
+    Write data to a JSON file in the data folder.
+    """
     path = DATA_DIR / filename
     with open(path, "w", encoding="utf-8") as f:     
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 @mcp.tool()
 def add_course(name: str, lecturer: str, credits: int) -> str: 
-    """Add a new course. Use when the user asks to add or register a course."""
+    """
+    Add a new course. Use when the user asks to add or register a course.
+    """
     if not name:
         return "Error: Course name can't be empty."
     if not lecturer:
@@ -77,7 +83,10 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
 
 @mcp.tool()
 def add_note(course_name: str, note: str) -> str:
-    """Save a note about a course. Use when the user asks to write down or remember something about a course."""
+    """
+    Save a note about a course. 
+    Use when the user asks to write down or remember something about a course.
+    """
     if not course_name:
         return "Error: Course name can't be empty."
     if not note:
@@ -90,20 +99,27 @@ def add_note(course_name: str, note: str) -> str:
 
 @mcp.tool()
 def get_today() -> str:
-    """Return today's date as YYYY-MM-DD. Use when the user gives a date without a year, or says things like today or next week."""
+    """
+    Return today's date as YYYY-MM-DD. 
+    Use when the user gives a date without a year, or says things like today or next week.
+    """
     return date.today().isoformat()
 
 @mcp.tool()
 def get_courses() -> list:
-    """Return all courses. Use when the user asks which courses they have, or to find the exact name of a course."""
+    """
+    Return all courses. Use when the user asks which courses they have, or to find the exact name of a course.
+    """
     filename: str = "courses.json"
     courses = _load_json(filename)
     return courses
 
 @mcp.tool()
 def get_assignments(course_name: str) -> list | str:
-    """Return all assignments of a course. Use when the user asks about the assignments of a specific course.
-    course_name must match an existing course name."""
+    """
+    Return all assignments of a course. Use when the user asks about the assignments of a specific course.
+    course_name must match an existing course name.
+    """
     if not course_name:
         return "Error: Course name can't be empty."
 
@@ -122,7 +138,10 @@ def get_assignments(course_name: str) -> list | str:
 
 @mcp.tool()
 def get_upcoming_deadlines(days: int) -> list | str:
-    """Return assignments due in the next given number of days. Use when the user asks what is due soon, this week or this month."""
+    """
+    Return assignments due in the next given number of days. 
+    Use when the user asks what is due soon, this week or this month.
+    """
     if days < 0:
         return "Error: Days can't be negative."
 
