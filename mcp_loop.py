@@ -1,5 +1,4 @@
 import asyncio
-
 from anthropic import Anthropic
 from dotenv import load_dotenv
 from mcp import ClientSession
@@ -40,11 +39,12 @@ async def run_with_mcp(user_message: str):
                             print(f"Params: {block.input}")
                             result = await session.call_tool(block.name, block.input)
                             print(f"Result: {result.content}")
+                            result_text = "\n".join(item.text for item in result.content)
                             tool_results.append(
                                 {
                                     "type": "tool_result",
                                     "tool_use_id": block.id,
-                                    "content": result.content[0].text,
+                                    "content": result_text or "No results found.",
                                 }
                             )
                     messages.append({"role": "assistant", "content": response.content})
