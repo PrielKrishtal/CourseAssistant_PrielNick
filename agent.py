@@ -1,16 +1,10 @@
+import asyncio
+
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessage
+from langchain.mcp import MCPAdapter
 
-from tools import (
-    add_assignment,
-    add_course,
-    add_note,
-    get_assignments,
-    get_courses,
-    get_today,
-    get_upcoming_deadlines,
-)
 load_dotenv()
 
 SYSTEM_PROMPT = (
@@ -23,20 +17,6 @@ SYSTEM_PROMPT = (
 )
 
 MODEL = "claude-sonnet-4-6"
-
-agent = create_agent(
-    model=MODEL,
-    tools=[
-        get_today,
-        get_courses,
-        get_assignments,
-        get_upcoming_deadlines,
-        add_course,
-        add_assignment,
-        add_note,
-    ],                  
-    system_prompt=SYSTEM_PROMPT
-)
 
 test_prompts = [
     "Which courses am I taking?",
@@ -57,12 +37,25 @@ def print_tool_calls(messages: list) -> None:
                 print(f"{count}. {tool_call['name']} {tool_call['args']}")
                 count += 1
 
+async def main() -> None:
+    async with MCPAdapter("http://localhost:8001/mcp") as adapter:
+         tools = await adapter.list_tools()
+         agent = create_agent(
+            model=MODEL,
+            tools=tools,
+            system_prompt=SYSTEM_PROMPT,
+        )
+         for prompt_text in test_prompts:
+             print(f"\nUser: {prompt_text}")
+             result = await agent.ainvoke(
+                 {"messages": [{"role": "user", "content": prompt_text}]}
+             )
+             print("Order of tool calling:")
+             print_tool_calls(result["messages"])
+             print(f"LLM: {result['messages'][-1].content}")
+
+
 
 if __name__ == "__main__":
-    for prompt_text in test_prompts:
-        print(f"\nUser: {prompt_text}")
-        result = agent.invoke({"messages": [{"role": "user", "content": prompt_text}]})
-        print("Order of tool calling:")
-        print_tool_calls(result["messages"])       
-        print(f"LLM: {result['messages'][-1].content}")
+     asyncio.run(main())
     
