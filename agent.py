@@ -2,8 +2,8 @@ import asyncio
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
-from langchain_core.messages import AIMessage
 from langchain.mcp import MCPAdapter
+from langchain_core.messages import AIMessage
 
 load_dotenv()
 
@@ -18,6 +18,7 @@ SYSTEM_PROMPT = (
 
 MODEL = "claude-sonnet-4-6"
 
+# stage 4 requests
 test_prompts = [
     "Which courses am I taking?",
     "Add the course Ethics, lecturer Dr. David Shtatter, 2 credits",
@@ -28,6 +29,7 @@ test_prompts = [
 ]
 
 
+# used in stage 4 to check the tool order, not called in the chat
 def print_tool_calls(messages: list) -> None:
     """Print the tools the agent called, in order."""
     count = 1
@@ -37,25 +39,29 @@ def print_tool_calls(messages: list) -> None:
                 print(f"{count}. {tool_call['name']} {tool_call['args']}")
                 count += 1
 
+
 async def main() -> None:
     async with MCPAdapter("http://localhost:8001/mcp") as adapter:
-         tools = await adapter.list_tools()
-         agent = create_agent(
+        tools = await adapter.list_tools()
+        agent = create_agent(
             model=MODEL,
             tools=tools,
             system_prompt=SYSTEM_PROMPT,
         )
-         for prompt_text in test_prompts:
-             print(f"\nUser: {prompt_text}")
-             result = await agent.ainvoke(
-                 {"messages": [{"role": "user", "content": prompt_text}]}
-             )
-             print("Order of tool calling:")
-             print_tool_calls(result["messages"])
-             print(f"LLM: {result['messages'][-1].content}")
 
+        history = []
+        while True:
+            user_text = input("\nUser Input: ")
+            if user_text == "exit":
+                break
+
+            history.append({"role": "user", "content": user_text})
+            print(f"Messages sent to the agent: {len(history)}")
+            result = await agent.ainvoke({"messages": history})
+            history = result["messages"]
+
+            print(f"LLM: {result['messages'][-1].content}")
 
 
 if __name__ == "__main__":
-     asyncio.run(main())
-    
+    asyncio.run(main())
