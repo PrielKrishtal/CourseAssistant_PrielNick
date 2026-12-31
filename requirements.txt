@@ -1,4 +1,5 @@
 anthropic
-langchain
+langchain[mcp]>=1.4,<2
 langchain-anthropic
 python-dotenv
+mcp>=2,<3

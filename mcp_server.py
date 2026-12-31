@@ -1,7 +1,9 @@
 import json 
 from pathlib import Path
 from datetime import date, timedelta
-from langchain_core.tools import tool
+from mcp.server import MCPServer
+
+mcp = MCPServer("Course Assistant")
 
 DATA_DIR = Path(__file__).parent / "data"
 
@@ -19,7 +21,7 @@ def _save_json(filename: str, data: list) -> None:
     with open(path, "w", encoding="utf-8") as f:     
         json.dump(data, f, ensure_ascii=False, indent=2)
 
-@tool
+@mcp.tool()
 def add_course(name: str, lecturer: str, credits: int) -> str: 
     """Add a new course. Use when the user asks to add or register a course."""
     if not name:
@@ -39,7 +41,8 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     _save_json(filename, courses)
     return f"OK: Course {name} successfully added."
 
-@tool
+
+@mcp.tool()
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
     """Add a new assignment. Use when the user asks to add new assignment.
     due_date must be YYYY-MM-DD.
@@ -72,7 +75,7 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     _save_json(filename, assignments)
     return f"OK: Assignment for a course {course_name} successfully added."
 
-@tool
+@mcp.tool()
 def add_note(course_name: str, note: str) -> str:
     """Save a note about a course. Use when the user asks to write down or remember something about a course."""
     if not course_name:
@@ -85,19 +88,19 @@ def add_note(course_name: str, note: str) -> str:
     _save_json(filename, notes)
     return f"OK: Note successfully added for a course {course_name}."
 
-@tool
+@mcp.tool()
 def get_today() -> str:
     """Return today's date as YYYY-MM-DD. Use when the user gives a date without a year, or says things like today or next week."""
     return date.today().isoformat()
 
-@tool
+@mcp.tool()
 def get_courses() -> list:
     """Return all courses. Use when the user asks which courses they have, or to find the exact name of a course."""
     filename: str = "courses.json"
     courses = _load_json(filename)
     return courses
 
-@tool
+@mcp.tool()
 def get_assignments(course_name: str) -> list | str:
     """Return all assignments of a course. Use when the user asks about the assignments of a specific course.
     course_name must match an existing course name."""
@@ -117,7 +120,7 @@ def get_assignments(course_name: str) -> list | str:
 
     return course_assignments
 
-@tool
+@mcp.tool()
 def get_upcoming_deadlines(days: int) -> list | str:
     """Return assignments due in the next given number of days. Use when the user asks what is due soon, this week or this month."""
     if days < 0:
@@ -137,22 +140,5 @@ def get_upcoming_deadlines(days: int) -> list | str:
 
 
 if __name__ == "__main__":
-    # call and check the read tools
-    print(get_today.invoke({}))
-    print(get_courses.invoke({}))
-    print(get_assignments.invoke({"course_name": "AI-Driven Programming"}))
-    print(get_upcoming_deadlines.invoke({"days": 30}))
-
-    # add a course and read it back
-    print(add_course.invoke({"name": "Operating Systems", "lecturer": "Dr. Levi", "credits": 4}))
-    print(get_courses.invoke({}))
-
-    # other write tools
-    print(add_assignment.invoke({"course_name": "Operating Systems", "title": "HW1", "due_date": "2027-01-15", "weight": 10}))
-    print(get_assignments.invoke({"course_name": "Operating Systems"}))
-    print(add_note.invoke({"course_name": "Operating Systems", "note": "Exam is open book"}))
-
-    # invalid input
-    print(get_assignments.invoke({"course_name": "No Such Course"}))
-    print(get_upcoming_deadlines.invoke({"days": -1}))
-    print(add_assignment.invoke({"course_name": "Operating Systems", "title": "HW2", "due_date": "15.1", "weight": 10}))
+    # call and check the read tools    
+    mcp.run(transport="streamable-http", host="localhost", port=8001)
