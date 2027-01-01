@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from datetime import date, timedelta
 from mcp.server import MCPServer
+import sys
 
 mcp = MCPServer("Course Assistant")
 
@@ -159,5 +160,8 @@ def get_upcoming_deadlines(days: int) -> list | str:
 
 
 if __name__ == "__main__":
-    # call and check the read tools    
-    mcp.run(transport="streamable-http", host="localhost", port=8001)
+    if len(sys.argv) > 1 and sys.argv[1] == "stdio":
+        mcp.run(transport='stdio')
+
+    else:   
+        mcp.run(transport="streamable-http", host="localhost", port=8001)
